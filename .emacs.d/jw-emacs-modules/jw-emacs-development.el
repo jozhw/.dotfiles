@@ -5,7 +5,7 @@
     (setenv "SSH_AUTH_SOCK" proton-sock)))
 
 (use-package tramp
-  :straight (:type built-in))
+  :straight t)
 (setq tramp-default-method "ssh")
 ;; for debugging
 (setq tramp-verbose 3)

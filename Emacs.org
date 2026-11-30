@@ -2492,7 +2492,10 @@ If you receive the option to rebuild the =epdfserver= and you agree to building 
 
 ** The =jw-emacs-development.el= module
 
-*** tramp.el --native
+*** tramp.el
+
+Deliberately installed through straight (from the GNU ELPA mirror) rather than
+using the built-in copy, to track the most recent tramp release.
 
 #+begin_src emacs-lisp :tangle ".emacs.d/jw-emacs-modules/jw-emacs-development.el" :mkdirp yes
   ;;; jw-emacs-development.el --- General development tooling -*- lexical-binding: t; -*-
@@ -2513,7 +2516,7 @@ socket here. Guarded so machines without Proton Pass keep their own agent.
 
 #+begin_src emacs-lisp :tangle ".emacs.d/jw-emacs-modules/jw-emacs-development.el" :mkdirp yes
   (use-package tramp
-    :straight (:type built-in))
+    :straight t)
   (setq tramp-default-method "ssh")
   ;; for debugging
   (setq tramp-verbose 3)
