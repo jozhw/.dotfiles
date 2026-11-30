@@ -173,8 +173,6 @@ Vault tags carry no leading `#', per the `obsidian-tags' docstring."
     (unless merged
       (insert (format "#%s" tag)))))
 
-(setq backup-directory-alist `(("." . ,(expand-file-name "tmp/backups/" user-emacs-directory))))
-
 (setq lock-file-name-transforms
     '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" t)))
 

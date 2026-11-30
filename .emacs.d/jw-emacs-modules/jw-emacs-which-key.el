@@ -13,4 +13,3 @@
   (setq which-key-max-description-length 40))
 
 (provide 'jw-emacs-which-key)
-

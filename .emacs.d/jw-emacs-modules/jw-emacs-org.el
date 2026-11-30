@@ -122,16 +122,17 @@ and CANCEL qualify -- they sit after the `|' in `org-todo-keywords'."
 
 (setq org-image-actual-width nil)
 (setq org-startup-with-inline-images t)
-(add-hook 'org-mode-hook 'org-display-inline-images)
 
-;; This is needed as of Org 9.2
-(require 'org-tempo)
+;; This is needed as of Org 9.2.  Wrapped so requiring this module does not
+;; pull all of Org in at startup.
+(with-eval-after-load 'org
+  (require 'org-tempo)
 
-(add-to-list 'org-structure-template-alist '("sh" . "src shell"))
-(add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp"))
-(add-to-list 'org-structure-template-alist '("py" . "src python"))
-(add-to-list 'org-structure-template-alist '("clang" . "src c"))
-(add-to-list 'org-structure-template-alist '("cpp" . "src cpp"))
+  (add-to-list 'org-structure-template-alist '("sh" . "src shell"))
+  (add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp"))
+  (add-to-list 'org-structure-template-alist '("py" . "src python"))
+  (add-to-list 'org-structure-template-alist '("clang" . "src c"))
+  (add-to-list 'org-structure-template-alist '("cpp" . "src cpp")))
 
 ;; Automatically tangle our Emacs.org config file when we save it
 (defun jw/org-babel-tangle-config ()
@@ -141,14 +142,16 @@ and CANCEL qualify -- they sit after the `|' in `org-todo-keywords'."
     (let ((org-confirm-babel-evaluate nil))
       (org-babel-tangle))))
 
-(add-hook 'org-mode-hook (lambda () (add-hook 'after-save-hook #'jw/org-babel-tangle-config)))
+;; nil t = buffer-local, so saves of non-org buffers never run the check
+(add-hook 'org-mode-hook (lambda () (add-hook 'after-save-hook #'jw/org-babel-tangle-config nil t)))
 
-(org-babel-do-load-languages
-  'org-babel-load-languages
-  '((emacs-lisp . t)
-    (python . t)))
+(with-eval-after-load 'org
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((emacs-lisp . t)
+     (python . t)))
 
-(push '("conf-unix" . conf-unix) org-src-lang-modes)
+  (push '("conf-unix" . conf-unix) org-src-lang-modes))
 
 (defun jw/org-mode-visual-fill ()
   (setq visual-fill-column-width 100
