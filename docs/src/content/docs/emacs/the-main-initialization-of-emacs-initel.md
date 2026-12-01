@@ -155,13 +155,12 @@ in conjunction with Evil modes.
       (evil-collection-forge-setup)))
 
 (defun jw/evil-delete (orig-fn beg end &optional type register &rest args)
-  "Redirect deletes to blackhole unless triggered by `d`."
-  (if (and (not register)                   ; don’t override explicit registers
-           (let ((keys (this-command-keys)))
-             (and keys (eq (aref keys 0) ?d)))) ; first key was "d"
-      ;; If invoked by `d`, let it behave like cut (default register)
+  "Redirect deletes to the black hole unless invoked via `d'.
+Look for ?d anywhere in the key sequence, not only at index 0, so counted
+deletes like \"2dd\" keep the default register, and an empty key sequence
+from a programmatic call does not error."
+  (if (or register (seq-contains-p (this-command-keys) ?d))
       (apply orig-fn beg end type register args)
-    ;; Otherwise, send to black hole
     (apply orig-fn beg end type ?_ args)))
 (advice-add 'evil-delete :around #'jw/evil-delete)
 ```
