@@ -18,6 +18,7 @@
 .config/iterm2/AppSupport
 .config/qBittorrent/
 .config/varlock/config.json
+.config/varlock/plugins-cache/
 
 # ignore sensitve signed files
 *.signed
@@ -34,6 +35,8 @@ docs/public/
 # ignore env and keys
 .env
 .authinfo
+# ly API keys and client credentials
+.config/ly-source/
 
 ################## for docs with astro starlight #####################
 # build output
