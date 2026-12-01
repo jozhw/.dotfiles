@@ -9,4 +9,4 @@
 set -euo pipefail
 
 # convert Emacs.org into the per-page Starlight docs (pruning stale pages)
-python src/scripts/org_to_md.py Emacs.org -o docs/src/content/docs/emacs --clean
+python3 src/scripts/org_to_md.py Emacs.org -o docs/src/content/docs/emacs --clean

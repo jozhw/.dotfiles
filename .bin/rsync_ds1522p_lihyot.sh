@@ -7,10 +7,7 @@ REMOTE_USER="jozhw"
 REMOTE_HOST="ds1522p.wu.ventures"
 REMOTE_BASE="/volume1/Lihyot/Lihyot/"
 
-# ===== Date-based naming =====
-YEAR="$(date +%Y)"
-MMDD="$(date +%m%d)"
-REMOTE_DIR="${REMOTE_BASE}/"
+REMOTE_DIR="${REMOTE_BASE}"
 
 # ===== Ask user =====
 read -r -p "Dry-run? Enter 0 for yes and 1 for no: " input
