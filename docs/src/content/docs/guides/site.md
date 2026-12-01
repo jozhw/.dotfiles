@@ -38,6 +38,18 @@ Substitute the package manager of your choice for `yarn`.
 
 The repository uses semantic version tags with a leading `v`, such as `v1.1.0`. The GitHub Actions workflow in `.github/workflows/release.yml` runs on a pushed matching tag and creates the GitHub Release from the corresponding section of `CHANGELOG.md`. It uses a GitHub-hosted Ubuntu runner; there is no self-hosted runner to maintain.
 
+The checklist below is automated by two make targets backed by `src/scripts/release.sh`, which refuse to run out of order. Prefer them over the raw commands:
+
+```shell
+# on the version branch, before opening the PR
+make release-prep VERSION=1.1.0
+
+# on main, after the release PR is merged
+make release-tag
+```
+
+`release-prep` checks the changelog section and compare link, regenerates the Emacs docs, builds the site, and runs `git diff --check`; staging and committing remain manual. `release-tag` only runs on a clean, up-to-date `main`, derives the version from the newest changelog heading so an entry-less commit cannot be tagged, and pushes the tag with the fully qualified `refs/tags/...` form.
+
 Before releasing:
 
 1. Add a heading such as `## [1.1.0] - 2026-09-16` to `CHANGELOG.md`. The release action requires a matching entry.

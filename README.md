@@ -11,7 +11,17 @@ To keep all of the commits organized, I suggest for my own reference to use the 
 
 The repo uses `git` and Git LFS. Make sure `git lfs` is installed before cloning; `.gitattributes` records the file types managed by LFS. There are currently no active Git submodules.
 
-Releases use semantic-version tags with a leading `v`. See the [release checklist](https://dotfiles.jozhw.com/guides/site/#cutting-a-release) before pushing a tag.
+Releases use semantic-version tags with a leading `v`. Cut them with the guarded make targets, which refuse to run out of order:
+
+```bash
+# on the version branch vX.Y.Z, before opening the PR to main
+make release-prep VERSION=X.Y.Z
+
+# on main, after the release PR is merged
+make release-tag
+```
+
+`release-prep` verifies the `CHANGELOG.md` section and compare link, regenerates the Emacs docs from `Emacs.org`, and builds the site; `release-tag` tags and pushes only from a clean, up-to-date `main`, deriving the version from the newest changelog heading. See the [release checklist](https://dotfiles.jozhw.com/guides/site/#cutting-a-release) for the full process and the manual commands.
 
 
 ## Setting Up

@@ -4,6 +4,23 @@ Authoritative human checklist: `docs/src/content/docs/guides/site.md`,
 section "Cutting a release". This file is the assistant-oriented distillation,
 including failure modes that have actually happened.
 
+## Streamlined commands (preferred)
+
+The checklist below is encoded in `src/scripts/release.sh`, driven by make:
+
+- `make release-prep VERSION=X.Y.Z` — on branch `vX.Y.Z`, before the PR.
+  Verifies the CHANGELOG section and compare link exist, regenerates the
+  Emacs docs, builds the site, and runs `git diff --check`. Staging and
+  committing stay manual (by-name staging is a hard rule here).
+- `make release-tag` — on `main`, after the release PR is merged. Refuses
+  to run off-main, with a dirty tree, or out of sync with origin; pulls
+  `--ff-only`; derives the version from the newest CHANGELOG heading (so a
+  commit without its release section cannot be tagged); refuses if that
+  tag already exists; then tags annotated and pushes `refs/tags/vX.Y.Z`.
+
+Prefer these over typing the raw git commands — both historical release
+failures (v1.1.2, v1.1.3) were ordering mistakes these guards catch.
+
 ## The shape of a release
 
 1. Work happens on a version branch named after the release: `v1.1.2`,

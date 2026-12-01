@@ -6,7 +6,6 @@ set -euo pipefail
 
 # Sync dotfiles repo and ensure that dotfiles are tangled correctly afterward
 
-GREEN='\033[1;32m'
 BLUE='\033[1;34m'
 RED='\033[1;31m'
 NC='\033[0m'
@@ -42,7 +41,9 @@ echo
 if (( needs_pop == 1 )); then
     printf '%b\n' "${BLUE}Popping stashed changes...${NC}"
     echo
-    git stash pop
+    # A conflicting pop exits non-zero; without the guard, set -e would kill
+    # the script here and the conflict report below would never run.
+    git stash pop || true
 fi
 
 unmerged_files=$(git diff --name-only --diff-filter=U)
