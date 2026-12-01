@@ -122,7 +122,11 @@ description: "Enable line numbers globally, but not in the following modes: org,
   :hook
   ;; There are convenience functions/commands which pulse the line using
   ;; a specific colour: `pulsar-pulse-line-red' is one of them.
-  ((next-error . (pulsar-pulse-line-red pulsar-recenter-top pulsar-reveal-entry))
+  ;; One (HOOK . FUNCTION) pair each: use-package's :hook does not accept
+  ;; a list of functions on the cdr.
+  ((next-error . pulsar-pulse-line-red)
+   (next-error . pulsar-recenter-top)
+   (next-error . pulsar-reveal-entry)
    (minibuffer-setup . pulsar-pulse-line-red))
   :bind
   ;; pulsar does not define any key bindings.  This is just my personal
@@ -243,41 +247,6 @@ description: "Enable line numbers globally, but not in the following modes: org,
   ;; We have to use the "point" mnemonic, because C-c c is often the
   ;; suggested binding for `org-capture' and is the one I use as well.
   ("C-c p" . cursory-set-preset))
-```
-
-### theme-buffet.el
-
-```emacs-lisp
- ;;;; Theme buffet
-(use-package theme-buffet
-  :straight t
-  :after (:any modus-themes ef-themes)
-  :defer 1
-  :config
-  (let ((modus-themes-p (featurep 'modus-themes))
-        (ef-themes-p (featurep 'ef-themes)))
-    (setq theme-buffet-menu 'end-user)
-    (setq theme-buffet-end-user
-          (cond
-           ((and modus-themes-p ef-themes-p)
-            '( :night     (modus-vivendi ef-dark ef-winter ef-autumn ef-night ef-duo-dark ef-symbiosis)
-               :morning   (modus-operandi ef-light ef-cyprus ef-spring ef-frost ef-duo-light)
-               :afternoon (modus-operandi-tinted ef-arbutus ef-day ef-kassio ef-summer ef-elea-light ef-maris-light ef-melissa-light ef-trio-light ef-reverie)
-               :evening   (modus-vivendi-tinted ef-rosa ef-elea-dark ef-maris-dark ef-melissa-dark ef-trio-dark ef-dream)))
-           (ef-themes-p
-            '( :night     (ef-dark ef-winter ef-autumn ef-night ef-duo-dark ef-symbiosis)
-               :morning   (ef-light ef-cyprus ef-spring ef-frost ef-duo-light)
-               :afternoon (ef-arbutus ef-day ef-kassio ef-summer ef-elea-light ef-maris-light ef-melissa-light ef-trio-light ef-reverie)
-               :evening   (ef-rosa ef-elea-dark ef-maris-dark ef-melissa-dark ef-trio-dark ef-dream)))
-           (modus-themes-p
-            '( :night     (modus-vivendi modus-vivendi-tinted modus-vivendi-tritanopia modus-vivendi-deuteranopia)
-               :morning   (modus-operandi modus-operandi-tinted modus-operandi-tritanopia modus-operandi-deuteranopia)
-               :afternoon (modus-operandi modus-operandi-tinted modus-operandi-tritanopia modus-operandi-deuteranopia)
-               :evening   (modus-vivendi modus-vivendi-tinted modus-vivendi-tritanopia modus-vivendi-deuteranopia)))))
-
-    ;; Theme selection stays fixed after startup.  Use the theme commands
-    ;; explicitly when a change is wanted.
-    ))
 ```
 
 ### fontaine.el
@@ -612,7 +581,7 @@ folder, otherwise delete a word"
       (if (string-match-p "/." (minibuffer-contents))
           (zap-up-to-char (- arg) ?/)
         (delete-minibuffer-contents))
-      (delete-word (- arg))))
+    (backward-kill-word arg)))
 
 (use-package vertico
   :straight t
@@ -666,35 +635,11 @@ Completions in region with `corfu.el`.
   (global-corfu-mode))
 ```
 
-### company.el
+### completion in the terminal
 
-Since `corfu.el` does not support running emacs in the terminal, I will just stick with `company.el` instead of `corfu-terminal`.
-
-[Company Mode](http://company-mode.github.io/) provides a nicer in-buffer completion interface than `completion-at-point` which is more reminiscent of what you would expect from an IDE.  We add a simple configuration to make the keybindings a little more useful (`TAB` now completes the selection and initiates completion at the current location if needed).
-
-We also use [company-box](https://github.com/sebastiencs/company-box) to further enhance the look of the completions with icons and better overall presentation.
-
-```emacs-lisp
-(unless (display-graphic-p)
-    (progn
-      ;; Configuration for GUI mode
-      (use-package company
-        :after eglot
-        :hook (eglot--managed-mode . company-mode)
-        :bind (:map company-active-map
-               ("<tab>" . company-complete-selection))
-              (:map eglot-mode-map
-               ("<tab>" . company-indent-or-complete-common))
-        :custom
-        (company-minimum-prefix-length 1)
-        (company-idle-delay 0.0))
-
-      (use-package company-box
-        :hook (company-mode . company-box-mode)))
-  ;; Configuration for terminal mode (optional)
-  ;; Add your terminal mode specific configuration here
-  )
-```
+As of Emacs 31, corfu works in terminal frames too (tty child frames), so the
+`company.el` fallback that used to live here is gone --- running corfu and
+company side by side meant two completion UIs fighting in tty sessions.
 
 ### cape.el
 
@@ -1035,7 +980,6 @@ Customize the heading bullets to make it consistent and nicer.
 ```emacs-lisp
 (setq org-image-actual-width nil)
 (setq org-startup-with-inline-images t)
-(add-hook 'org-mode-hook 'org-display-inline-images)
 ```
 
 ### org-tempo.el --native
@@ -1045,14 +989,16 @@ to use the template simply type `<` followed by the abbreviation of the language
 hit the `TAB` button. For example, the python snippit would be `<py TAB`.
 
 ```emacs-lisp
-;; This is needed as of Org 9.2
-(require 'org-tempo)
+;; This is needed as of Org 9.2.  Wrapped so requiring this module does not
+;; pull all of Org in at startup.
+(with-eval-after-load 'org
+  (require 'org-tempo)
 
-(add-to-list 'org-structure-template-alist '("sh" . "src shell"))
-(add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp"))
-(add-to-list 'org-structure-template-alist '("py" . "src python"))
-(add-to-list 'org-structure-template-alist '("clang" . "src c"))
-(add-to-list 'org-structure-template-alist '("cpp" . "src cpp"))
+  (add-to-list 'org-structure-template-alist '("sh" . "src shell"))
+  (add-to-list 'org-structure-template-alist '("el" . "src emacs-lisp"))
+  (add-to-list 'org-structure-template-alist '("py" . "src python"))
+  (add-to-list 'org-structure-template-alist '("clang" . "src c"))
+  (add-to-list 'org-structure-template-alist '("cpp" . "src cpp")))
 ```
 
 ### org-babel.el
@@ -1068,18 +1014,20 @@ This snippet adds a hook to `org-mode` buffers so that `jw/org-babel-tangle-conf
     (let ((org-confirm-babel-evaluate nil))
       (org-babel-tangle))))
 
-(add-hook 'org-mode-hook (lambda () (add-hook 'after-save-hook #'jw/org-babel-tangle-config)))
+;; nil t = buffer-local, so saves of non-org buffers never run the check
+(add-hook 'org-mode-hook (lambda () (add-hook 'after-save-hook #'jw/org-babel-tangle-config nil t)))
 ```
 
 To execute or export code in `org-mode` code blocks, you'll need to set up `org-babel-load-languages` for each language you'd like to use. [This page](https://orgmode.org/worg/org-contrib/babel/languages.html) documents all of the languages that you can use with `org-babel`.
 
 ```emacs-lisp
-(org-babel-do-load-languages
-  'org-babel-load-languages
-  '((emacs-lisp . t)
-    (python . t)))
+(with-eval-after-load 'org
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((emacs-lisp . t)
+     (python . t)))
 
-(push '("conf-unix" . conf-unix) org-src-lang-modes)
+  (push '("conf-unix" . conf-unix) org-src-lang-modes))
 ```
 
 ### visual-fill-column.el
@@ -1140,10 +1088,6 @@ To execute or export code in `org-mode` code blocks, you'll need to set up `org-
 ```
 
 ```emacs-lisp
-(require 'package)
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/") t)
-
 (setq forge-add-default-bindings nil)
 
 (use-package magit
@@ -1153,14 +1097,10 @@ To execute or export code in `org-mode` code blocks, you'll need to set up `org-
 ;; NOTE: Make sure to configure a GitHub token before using this package!
 ;; - https://magit.vc/manual/forge/Token-Creation.html#Token-Creation
 ;; - https://magit.vc/manual/ghub/Getting-Started.html#Getting-Started
+;; evil-collection (including its forge setup) is initialized once in
+;; init.el; no second `evil-collection-init' here.
 (use-package forge
-  :after magit
-  )
-(use-package evil-collection
-  :after (evil forge)
-  :config
-  (evil-collection-init)
-  (evil-collection-forge-setup))
+  :after magit)
 ```
 
 #### gpg signing
@@ -1189,8 +1129,11 @@ When on the commit buffer, the argument for `gpg-signing` or `-S` may not be dis
 For macos, make sure to have `coreutils` installed. To install run, `brew install coreutils`
 
 ```emacs-lisp
-(setq insert-directory-program "gls" 
-     dired-use-ls-dired t)
+;; Only on machines that actually have coreutils' gls; otherwise dired
+;; would fail on every listing (e.g. Linux hosts sharing these dotfiles).
+(when (executable-find "gls")
+  (setq insert-directory-program "gls"
+        dired-use-ls-dired t))
 ```
 
 ### The `jw-emacs-dired.el` call to provide
@@ -1726,11 +1669,10 @@ moment other people get access.
 
 ### clean directories
 
-Move the `#<FILE>#` to a temporary directory instead of root directory.
+Keep lock files (`.#<FILE>`) out of working directories. Backups are already
+redirected to `tmp/backups/` in `init.el`.
 
 ```emacs-lisp
-(setq backup-directory-alist `(("." . ,(expand-file-name "tmp/backups/" user-emacs-directory))))
-
 (setq lock-file-name-transforms
     '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" t)))
 ```
@@ -1754,9 +1696,11 @@ Make sure to run `M-x pdf-tools-install` after installation.
 ```emacs-lisp
 (use-package pdf-tools
   :straight t
-  :config
-  (pdf-tools-install)
-  :hook (pdf-view-mode . (lambda () 
+  :defer t
+  ;; `pdf-loader-install' only registers autoloads at startup; epdfinfo is
+  ;; built/loaded when the first PDF is actually visited.
+  :init (pdf-loader-install)
+  :hook (pdf-view-mode . (lambda ()
                        (display-line-numbers-mode -1)
                        (message "PDF Tools activated for this buffer"))))
 ```
@@ -1839,10 +1783,26 @@ If you receive the option to rebuild the `epdfserver` and you agree to building 
 
 ## The `jw-emacs-development.el` module
 
-### tramp.el --native
+### tramp.el
+
+Deliberately installed through straight (from the GNU ELPA mirror) rather than
+using the built-in copy, to track the most recent tramp release.
 
 ```emacs-lisp
 ;;; jw-emacs-development.el --- General development tooling -*- lexical-binding: t; -*-
+```
+
+#### proton pass ssh agent
+
+GUI Emacs on macOS is spawned by launchd and never sources `.rc`, so the
+`SSH_AUTH_SOCK` export there does not reach Emacs. TRAMP shells out to `ssh`,
+which inherits Emacs's environment, so point it at the Proton Pass agent
+socket here. Guarded so machines without Proton Pass keep their own agent.
+
+```emacs-lisp
+(let ((proton-sock (expand-file-name "~/.ssh/proton-pass-ssh-agent.sock")))
+  (when (file-exists-p proton-sock)
+    (setenv "SSH_AUTH_SOCK" proton-sock)))
 ```
 
 ```emacs-lisp
@@ -1955,12 +1915,6 @@ Cache passwords until the end of the emacs session, which is default.
     (setq vc-git-root-cache (cdr vc-git-root-cache)))
     value))
 (advice-add 'vc-git-root :around #'memoize-vc-git-root)
-
-;; memoize all git candidates in the current project
-(defvar $counsel-git-cands-cache nil)
-(defun $memoize-counsel-git-cands (orig dir)
-($memoize-remote (magit-toplevel dir) '$counsel-git-cands-cache orig dir))
-(advice-add 'counsel-git-cands :around #'$memoize-counsel-git-cands)
 
 ;; Optional: Function to clear cache when needed
 (defun jw/clear-tramp-cache ()
@@ -2125,15 +2079,16 @@ Set language sources for treesit.
 (add-to-list 'auto-mode-alist '("\\.cpp\\'" . c++-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.c\\'" . c-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.mdx\\'" . markdown-mode))
-(add-to-list 'major-mode-remap-alist '(
-                                       (python-mode . python-ts-mode)
-                                       (json-mode . json-ts-mode)
-                                       (css-mode . css-ts-mode)
-                                       (bash-mode . bash-ts-mode)
-                                       (yaml-mode . yaml-ts-mode)
-                                       (c++-mode . c++-ts-mode)
-                                       (c-mode . c-ts-mode)
-                                       ))
+;; `major-mode-remap-alist' is consulted with assq, so each remap must be
+;; its own (MODE . TS-MODE) element.
+(dolist (remap '((python-mode . python-ts-mode)
+                 (json-mode . json-ts-mode)
+                 (css-mode . css-ts-mode)
+                 (bash-mode . bash-ts-mode)
+                 (yaml-mode . yaml-ts-mode)
+                 (c++-mode . c++-ts-mode)
+                 (c-mode . c-ts-mode)))
+  (add-to-list 'major-mode-remap-alist remap))
 ```
 
 The issue with the built in `treesit.el` is that it does not auto default to which language server. In addition if you need to install you will have to input the url yourself. This package is here to automate the process.
@@ -2146,12 +2101,6 @@ The issue with the built in `treesit.el` is that it does not auto default to whi
   :config
   (treesit-auto-add-to-auto-mode-alist 'all)
   (global-treesit-auto-mode))
-```
-
-Auto install grammars when missing
-
-```emacs-lisp
-(setq treesit-auto-install 'prompt)
 ```
 
 ### latex
@@ -2266,9 +2215,7 @@ Download `rust-mode`.
 ```emacs-lisp
 (use-package rust-mode
 :straight t
-:mode "\\.rs\\'"
-:config
-(add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-mode)))
+:mode "\\.rs\\'")
 ```
 
 Setting up `rust-mode`.
@@ -2372,7 +2319,6 @@ Add to `eglot` server list and setup hook after eglot is loaded.
 ```emacs-lisp
 ;; Enhanced eglot configuration
 (with-eval-after-load 'eglot
-(setq eglot-prefer-local-server t)
 ;; undo elgot modifications of completion-category-defaults
 (setq completion-category-defaults nil)
 (setq eglot-connect-timeout 120)
@@ -2510,7 +2456,8 @@ built-in `jsonrpc.el` that `eglot.el` needs and breaks completion.
 ;; for remote configs
 (with-eval-after-load 'tramp
   (require 'tramp-sh)
-  (setq tramp-own-remote-path '("/bin" "/usr/bin" "/usr/local/bin"))
+  ;; `tramp-own-remote-path' is a placeholder symbol, not a variable:
+  ;; tramp substitutes it with the remote login shell's own $PATH.
   (add-to-list 'tramp-remote-path 'tramp-own-remote-path))
 ```
 
