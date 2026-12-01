@@ -13,11 +13,13 @@
                 eshell-mode-hook))
   (add-hook mode (lambda () (display-line-numbers-mode 0))))
 
-
-
 (setq-default fill-column 80)
 
+(use-package helpful
+  :bind
+  ([remap describe-command] . helpful-command)
+  ([remap describe-key] . helpful-key))
 
+(setq auth-sources '("~/.authinfo" "~/.netrc"))
 
 (provide 'jw-emacs-essentials)
-

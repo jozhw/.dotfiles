@@ -1,0 +1,6 @@
+import:
+  copy: yes
+directory: ~/wuMedia/Music
+library: ~/wuMedia/beets/beets.db
+plugins:
+  - musicbrainz

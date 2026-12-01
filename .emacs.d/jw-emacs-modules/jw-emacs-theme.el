@@ -10,8 +10,6 @@
      ('modus 'jw-emacs-modus-themes)
      ('standard 'jw-emacs-standard-themes))))
 
-
-
 ;;;; Pulsar
 ;; Read the pulsar manual: <https://protesilaos.com/emacs/pulsar>.
 (use-package pulsar
@@ -27,7 +25,11 @@
   :hook
   ;; There are convenience functions/commands which pulse the line using
   ;; a specific colour: `pulsar-pulse-line-red' is one of them.
-  ((next-error . (pulsar-pulse-line-red pulsar-recenter-top pulsar-reveal-entry))
+  ;; One (HOOK . FUNCTION) pair each: use-package's :hook does not accept
+  ;; a list of functions on the cdr.
+  ((next-error . pulsar-pulse-line-red)
+   (next-error . pulsar-recenter-top)
+   (next-error . pulsar-reveal-entry)
    (minibuffer-setup . pulsar-pulse-line-red))
   :bind
   ;; pulsar does not define any key bindings.  This is just my personal
@@ -36,7 +38,6 @@
   ;; (info "(elisp) Key Binding Conventions")
   (("C-x l" . pulsar-pulse-line) ; override `count-lines-page'
    ("C-x L" . pulsar-highlight-dwim))) ; or use `pulsar-highlight-line'
-
 
 ;;;; Lin
 ;; Read the lin manual: <https://protesilaos.com/emacs/lin>.
@@ -52,8 +53,6 @@
   ;;
   ;; I still prefer `setq' for consistency.
   (setq lin-face 'lin-magenta))
-
-
 
 ;;;; Increase padding of windows/frames
 ;; Yet another one of my packages:
@@ -83,8 +82,6 @@
                                   'default
                                 'help-key-binding)
            :mode-line-inactive window-divider)))
-
-
 
 ;;; Cursor appearance (cursory)
 ;; Read the manual: <https://protesilaos.com/emacs/cursory>.
@@ -141,40 +138,6 @@
   ;; We have to use the "point" mnemonic, because C-c c is often the
   ;; suggested binding for `org-capture' and is the one I use as well.
   ("C-c p" . cursory-set-preset))
-
-
- ;;;; Theme buffet
-(use-package theme-buffet
-  :straight t
-  :after (:any modus-themes ef-themes)
-  :defer 1
-  :config
-  (let ((modus-themes-p (featurep 'modus-themes))
-        (ef-themes-p (featurep 'ef-themes)))
-    (setq theme-buffet-menu 'end-user)
-    (setq theme-buffet-end-user
-          (cond
-           ((and modus-themes-p ef-themes-p)
-            '( :night     (modus-vivendi ef-dark ef-winter ef-autumn ef-night ef-duo-dark ef-symbiosis)
-               :morning   (modus-operandi ef-light ef-cyprus ef-spring ef-frost ef-duo-light)
-               :afternoon (modus-operandi-tinted ef-arbutus ef-day ef-kassio ef-summer ef-elea-light ef-maris-light ef-melissa-light ef-trio-light ef-reverie)
-               :evening   (modus-vivendi-tinted ef-rosa ef-elea-dark ef-maris-dark ef-melissa-dark ef-trio-dark ef-dream)))
-           (ef-themes-p
-            '( :night     (ef-dark ef-winter ef-autumn ef-night ef-duo-dark ef-symbiosis)
-               :morning   (ef-light ef-cyprus ef-spring ef-frost ef-duo-light)
-               :afternoon (ef-arbutus ef-day ef-kassio ef-summer ef-elea-light ef-maris-light ef-melissa-light ef-trio-light ef-reverie)
-               :evening   (ef-rosa ef-elea-dark ef-maris-dark ef-melissa-dark ef-trio-dark ef-dream)))
-           (modus-themes-p
-            '( :night     (modus-vivendi modus-vivendi-tinted modus-vivendi-tritanopia modus-vivendi-deuteranopia)
-               :morning   (modus-operandi modus-operandi-tinted modus-operandi-tritanopia modus-operandi-deuteranopia)
-               :afternoon (modus-operandi modus-operandi-tinted modus-operandi-tritanopia modus-operandi-deuteranopia)
-               :evening   (modus-vivendi modus-vivendi-tinted modus-vivendi-tritanopia modus-vivendi-deuteranopia)))))
-
-    ;; Theme selection stays fixed after startup.  Use the theme commands
-    ;; explicitly when a change is wanted.
-    ))
-
-
 
 ;;;; Fontaine (font configurations)
 ;; Read the manual: <https://protesilaos.com/emacs/fontaine>
@@ -295,10 +258,7 @@
   (with-eval-after-load 'pulsar
     (add-hook 'fontaine-set-preset-hook #'pulsar-pulse-line)))
 
-
-
-
-  ;;;;; `variable-pitch-mode' setup
+;;;;; `variable-pitch-mode' setup
 (use-package face-remap
   :straight nil
   :functions jw/enable-variable-pitch
@@ -321,7 +281,4 @@
    ("C-x C-+" . global-text-scale-adjust)
    ("C-x C-0" . global-text-scale-adjust)))
 
-
-
 (provide 'jw-emacs-theme)
-

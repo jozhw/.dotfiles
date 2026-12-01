@@ -1,5 +1,9 @@
 ;;; jw-emacs-development.el --- General development tooling -*- lexical-binding: t; -*-
 
+(let ((proton-sock (expand-file-name "~/.ssh/proton-pass-ssh-agent.sock")))
+  (when (file-exists-p proton-sock)
+    (setenv "SSH_AUTH_SOCK" proton-sock)))
+
 (use-package tramp
   :straight t)
 (setq tramp-default-method "ssh")
@@ -15,7 +19,6 @@
 
 (setq tramp-connection-timeout 10) ;; 10 sec timeout
 
-
 (connection-local-set-profile-variables
 'remote-direct-async-process
 '((tramp-direct-async-process . t)))
@@ -26,18 +29,11 @@
 
 (setq magit-tramp-pipe-stty-settings 'pty)
 
-
-
-
 (with-eval-after-load 'tramp
 (with-eval-after-load 'compile
     (remove-hook 'compilation-mode-hook #'tramp-compile-disable-ssh-controlmaster-options)))
 
-
-
 (setq password-cache-expiry nil)
-
-
 
 ;; Configure TRAMP to use ~/.emacs.d/tmp/ for caching
 (let ((tramp-tmp-dir (expand-file-name "tmp/" user-emacs-directory)))
@@ -70,8 +66,6 @@
         current))
     (apply orig-fn args)))
 
-
-
 ;; Memoize current project
 (defvar project-current-cache nil)
 (defun memoize-project-current (orig &optional prompt directory)
@@ -98,12 +92,6 @@
     value))
 (advice-add 'vc-git-root :around #'memoize-vc-git-root)
 
-;; memoize all git candidates in the current project
-(defvar $counsel-git-cands-cache nil)
-(defun $memoize-counsel-git-cands (orig dir)
-($memoize-remote (magit-toplevel dir) '$counsel-git-cands-cache orig dir))
-(advice-add 'counsel-git-cands :around #'$memoize-counsel-git-cands)
-
 ;; Optional: Function to clear cache when needed
 (defun jw/clear-tramp-cache ()
 "Clear TRAMP cache files in ~/.emacs.d/tmp/"
@@ -113,10 +101,7 @@
     (delete-file cache-file)
     (message "TRAMP cache cleared"))))
 
-
-
 (require 'project)
-
 
 (defun jw/project-prompter ()
      (read-file-name "Select a project folder:"
@@ -127,16 +112,10 @@
                      #'file-directory-p))
 (setq project-prompter #'jw/project-prompter)
 
-
-
 (show-paren-mode 1)
-
-
 
 (use-package rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
-
-
 
 (electric-pair-mode t)
 
@@ -145,18 +124,11 @@
                  `(lambda (c)
                 (if (char-equal c ?<) t (,electric-pair-inhibit-predicate c))))))
 
-
-
 (use-package evil-surround
   :straight t
   :config
   (global-evil-surround-mode 1))
 
-
-
 (use-package command-log-mode)
 
-
-
 (provide 'jw-emacs-development)
-

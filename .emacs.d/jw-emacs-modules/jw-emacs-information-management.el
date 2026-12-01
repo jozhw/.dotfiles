@@ -9,7 +9,7 @@
 
 (setq denote-directory (expand-file-name "synthesis/" jw-otzar-directory)
       denote-save-buffers nil)
-(dolist (dir '("synthesis" "synthesis/transcripts" "assets/recordings"))
+(dolist (dir '("synthesis" "transcripts" "assets/recordings"))
   (make-directory (expand-file-name dir jw-otzar-directory) t))
 
 (use-package denote-markdown
@@ -172,8 +172,6 @@ Vault tags carry no leading `#', per the `obsidian-tags' docstring."
                    t)))))))
     (unless merged
       (insert (format "#%s" tag)))))
-
-(setq backup-directory-alist `(("." . ,(expand-file-name "tmp/backups/" user-emacs-directory))))
 
 (setq lock-file-name-transforms
     '(("\\`/.*/\\([^/]+\\)\\'" "/var/tmp/\\1" t)))

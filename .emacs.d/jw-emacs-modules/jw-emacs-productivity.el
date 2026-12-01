@@ -2,15 +2,13 @@
 
 (use-package pdf-tools
   :straight t
-  :config
-  (pdf-tools-install)
-  :hook (pdf-view-mode . (lambda () 
+  :defer t
+  ;; `pdf-loader-install' only registers autoloads at startup; epdfinfo is
+  ;; built/loaded when the first PDF is actually visited.
+  :init (pdf-loader-install)
+  :hook (pdf-view-mode . (lambda ()
                        (display-line-numbers-mode -1)
                        (message "PDF Tools activated for this buffer"))))
-
-
-
-
 
 ;; Ensure org-noter is installed
 (use-package org-noter
@@ -68,7 +66,4 @@
   (use-package djvu
     :straight t))
 
-
-
 (provide 'jw-emacs-productivity)
-

@@ -1,9 +1,5 @@
 ;;; jw-emacs-git.el --- Git and version control -*- lexical-binding: t; -*-
 
-(require 'package)
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/") t)
-
 (setq forge-add-default-bindings nil)
 
 (use-package magit
@@ -13,16 +9,9 @@
 ;; NOTE: Make sure to configure a GitHub token before using this package!
 ;; - https://magit.vc/manual/forge/Token-Creation.html#Token-Creation
 ;; - https://magit.vc/manual/ghub/Getting-Started.html#Getting-Started
+;; evil-collection (including its forge setup) is initialized once in
+;; init.el; no second `evil-collection-init' here.
 (use-package forge
-  :after magit
-  )
-(use-package evil-collection
-  :after (evil forge)
-  :config
-  (evil-collection-init)
-  (evil-collection-forge-setup))
-
-
+  :after magit)
 
 (provide 'jw-emacs-git)
-
