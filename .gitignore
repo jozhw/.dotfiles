@@ -35,8 +35,8 @@ docs/public/
 # ignore env and keys
 .env
 .authinfo
-# ly API keys and client credentials
-.config/ly-source/
+# ly API keys and client credentials (symlink into ~/.local/share)
+.config/ly-source
 
 ################## for docs with astro starlight #####################
 # build output
