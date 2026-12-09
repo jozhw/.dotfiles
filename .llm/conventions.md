@@ -64,6 +64,7 @@ them in shared files (miniconda, for example, lives there on macOS but at
 
 Package installs are mirrored: `.config/brew/scripts/brew_<NN>_<category>.sh`
 (macOS) and `.config/apt/scripts/apt_<NN>_<category>.sh` (Ubuntu) use the
-same numbering and buckets, with `install_macos.sh` / `install_ubuntu.sh` at
-the repo root as entry points. When adding a package, add it to both sides
+same numbering and buckets. Entry points at the repo root: `install.sh`
+(one-shot: detects the OS, installs packages, sets up git-lfs, stows) and
+the per-OS package wrappers `install_macos.sh` / `install_ubuntu.sh`. When adding a package, add it to both sides
 or leave a comment in the other file explaining why it is platform-specific.

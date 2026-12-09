@@ -9,7 +9,7 @@ LICENSE.*
 COPYING
 \.archive
 CHANGELOG.md
-install_.*\.sh
+install.*\.sh
 stow
 fonts
 docs

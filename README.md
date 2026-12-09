@@ -28,14 +28,18 @@ make release-tag
 
 Supported platforms: macOS 27 (primary) and Ubuntu 24.04 LTS or newer.
 
-Each platform has a meta wrapper at the repository root that installs the package manager if needed and runs every category script for that OS:
+One script sets up a new machine end to end — it detects the OS, installs every package, sets up git-lfs, and stows the symlinks into `$HOME`:
+
+```bash
+./install.sh
+```
+
+Each step is also runnable on its own: the per-OS package wrappers (which install the package manager if needed and run every category script), and the stow script (see the stow section below):
 
 ```bash
 ./install_macos.sh    # Homebrew + .config/brew/scripts/
 ./install_ubuntu.sh   # apt + .config/apt/scripts/
 ```
-
-After the packages are installed, run the stow script to symlink the dotfiles (see the stow section below).
 
 ### brew
 
