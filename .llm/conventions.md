@@ -54,8 +54,16 @@ similar build output are gitignored — do not fight the ignore rules.
 
 ## Multi-machine portability
 
-These dotfiles run on macOS (primary) and Linux hosts. Anything
-platform-specific must be guarded — e.g. `(when (eq system-type 'darwin) ...)`
-or `(when (executable-find "gls") ...)` in Emacs, `DESKTOP_SESSION` checks
-for Linux window managers. Paths like `/opt/homebrew/...` are
-macOS-only; do not add unguarded dependencies on them in shared files.
+These dotfiles run on macOS (primary, macOS 27) and Ubuntu (24.04+).
+Anything platform-specific must be guarded — e.g. `(when (eq system-type
+'darwin) ...)` or `(when (executable-find "gls") ...)` in Emacs,
+`DESKTOP_SESSION` checks for Linux window managers. Paths like
+`/opt/homebrew/...` are macOS-only; do not add unguarded dependencies on
+them in shared files (miniconda, for example, lives there on macOS but at
+`~/miniconda3` on Linux).
+
+Package installs are mirrored: `.config/brew/scripts/brew_<NN>_<category>.sh`
+(macOS) and `.config/apt/scripts/apt_<NN>_<category>.sh` (Ubuntu) use the
+same numbering and buckets, with `install_macos.sh` / `install_ubuntu.sh` at
+the repo root as entry points. When adding a package, add it to both sides
+or leave a comment in the other file explaining why it is platform-specific.
