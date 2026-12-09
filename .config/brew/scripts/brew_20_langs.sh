@@ -21,7 +21,7 @@ brew install libgit2   # Git library — lets tooling find the repo root from a 
 ######################################################################################
 ### latex
 
-brew install texlive   # Full TeX Live LaTeX distribution
+# The TeX distribution itself is installed outside brew on macOS.
 brew install texlab    # LaTeX language server (LSP)
 
 ######################################################################################

@@ -8,7 +8,6 @@
 sudo apt-get install -y emacs          # Emacs text editor (GUI build)
 sudo apt-get install -y qbittorrent    # qBittorrent BitTorrent client
 sudo apt-get install -y vlc            # VLC media player
-sudo apt-get install -y torbrowser-launcher   # Tor Browser (downloads/updates the real bundle)
 
 sudo snap install ghostty --classic    # Ghostty — GPU-accelerated terminal emulator
 sudo snap install zen-browser          # Zen web browser
@@ -22,11 +21,9 @@ sudo snap install proton-mail
 #   sudo usermod -aG docker "$USER"
 
 # Manual .deb installs (download, then `sudo apt-get install ./<file>.deb`):
-# positron:  https://positron.posit.co/download.html     — data-science IDE
 # zotero:    https://github.com/retorquere/zotero-deb    — research paper organizer (adds an apt repo)
 
 # No Linux equivalent / not needed on Linux:
-# arc        — macOS/Windows only (zen covers browsing)
 # macfuse    — Linux has fuse3 built in
 # rectangle  — window management is the desktop environment's job
 # skim       — use Emacs pdf-tools (the config already selects it off-macOS), evince, or okular

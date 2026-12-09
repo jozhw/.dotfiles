@@ -9,10 +9,7 @@ brew install --cask proton-pass    # Proton Pass password manager
 brew install --cask proton-mail    # Proton Mail desktop client
 brew install --cask emacs          # Emacs text editor (GUI build)
 brew install --cask zen            # Zen web browser
-brew install --cask arc            # Arc web browser
-brew install --cask positron       # Positron IDE — data-science IDE, RStudio successor
 brew install --cask macfuse        # FUSE for macOS — mount user-space filesystems
-brew install --cask tor-browser    # Tor Browser for anonymous browsing
 brew install --cask qbittorrent    # qBittorrent BitTorrent client
 brew install --cask vlc            # VLC media player
 brew install --cask docker         # Docker Desktop container runtime

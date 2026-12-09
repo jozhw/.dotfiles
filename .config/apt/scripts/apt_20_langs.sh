@@ -19,9 +19,9 @@ sudo apt-get install -y libgit2-dev  # Git library — lets tooling find the rep
 ######################################################################################
 ### latex
 
-# texlive was in brew_20_langs.sh but is not installed via brew on the mac.
-# texlive-full mirrors brew's texlive but is ~6 GB; the two-package line below
-# covers most documents.
+# No brew counterpart: macOS gets its TeX distribution outside brew, but on
+# Ubuntu apt is the normal way. texlive-full is ~6 GB; the two-package line
+# below covers most documents.
 #sudo apt-get install -y texlive-full
 sudo apt-get install -y texlive texlive-latex-extra   # TeX Live LaTeX distribution
 
