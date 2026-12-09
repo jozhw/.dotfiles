@@ -94,8 +94,15 @@
 (use-package conda
   :straight t
   :config
-  (setq conda-anaconda-home (expand-file-name "/opt/homebrew/Caskroom/miniconda/base/"))
-  (setq conda-env-home-directory (expand-file-name "/opt/homebrew/Caskroom/miniconda/base/envs/"))
+  ;; Miniconda lives under Homebrew's cask on macOS and in $HOME on Linux
+  ;; (the apt_20_langs.sh installer puts it there); use the first root that
+  ;; exists on this machine.
+  (let ((root (seq-find #'file-directory-p
+                        (list (expand-file-name "~/miniconda3/")
+                              "/opt/homebrew/Caskroom/miniconda/base/"))))
+    (when root
+      (setq conda-anaconda-home root)
+      (setq conda-env-home-directory (expand-file-name "envs/" root))))
   (conda-env-autoactivate-mode t))
 
 (use-package python-black
@@ -164,7 +171,14 @@
 "Get Python LSP program."
 (if (file-remote-p default-directory)
     '("/home/jozhw/bin/pylsp-wrapper")
-    '("/opt/homebrew/Caskroom/miniconda/base/bin/pyright-langserver" "--stdio")))
+    ;; Prefer conda's pyright (installed there so it tracks the base env),
+    ;; wherever miniconda lives on this machine; fall back to $PATH.
+    (list (or (seq-find #'file-executable-p
+                        (list (expand-file-name "~/miniconda3/bin/pyright-langserver")
+                              "/opt/homebrew/Caskroom/miniconda/base/bin/pyright-langserver"))
+              (executable-find "pyright-langserver")
+              "pyright-langserver")
+          "--stdio")))
 
     (defun jw/rust-lsp-program (&optional _interactive)
     "Get Rust LSP program."
