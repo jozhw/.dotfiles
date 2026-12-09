@@ -30,4 +30,4 @@ cd "$DOTFILES_DIR/.config/apt/scripts"
 bash apt.sh
 
 echo
-echo "Packages installed. Next: run .config/stow/stow.sh to symlink the dotfiles."
+echo "Packages installed. (./install.sh runs the full setup including stow.)"
