@@ -2,13 +2,21 @@
 export PATH="$HOME/.bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
-# add conda initialization to all shell types 
-eval "$(conda "shell.$(basename "${SHELL}")" hook)"
+# add conda initialization to all shell types; on Linux miniconda lives in
+# $HOME and is not on PATH yet, and on a fresh machine it may be absent
+if command -v conda >/dev/null 2>&1; then
+  eval "$(conda "shell.$(basename "${SHELL}")" hook)"
+elif [ -x "$HOME/miniconda3/bin/conda" ]; then
+  eval "$("$HOME/miniconda3/bin/conda" "shell.$(basename "${SHELL}")" hook)"
+fi
 
 export GPG_TTY=$(tty)
 
-# set proton pass as ssh agent
-export SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-ssh-agent.sock"
+# set proton pass as ssh agent, where its socket exists (the desktop app
+# must be running and have the SSH agent enabled)
+if [ -S "$HOME/.ssh/proton-pass-ssh-agent.sock" ]; then
+  export SSH_AUTH_SOCK="$HOME/.ssh/proton-pass-ssh-agent.sock"
+fi
 
 # macOS gives launchd-spawned terminals a 256 open-file soft limit, and Emacs
 # file watching (kqueue) costs one descriptor per watch. Under 256, eglot's
