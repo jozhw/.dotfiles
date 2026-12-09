@@ -26,6 +26,17 @@ make release-tag
 
 ## Setting Up
 
+Supported platforms: macOS 27 (primary) and Ubuntu 24.04 LTS or newer.
+
+Each platform has a meta wrapper at the repository root that installs the package manager if needed and runs every category script for that OS:
+
+```bash
+./install_macos.sh    # Homebrew + .config/brew/scripts/
+./install_ubuntu.sh   # apt + .config/apt/scripts/
+```
+
+After the packages are installed, run the stow script to symlink the dotfiles (see the stow section below).
+
 ### brew
 
 All Homebrew scripts live under `.config/brew/scripts/`.
@@ -66,6 +77,10 @@ The ranges currently in use:
 | 60-69 | apps     | GUI applications (Homebrew casks)                         |
 | 70-79 | misc     | everything else (personal information management, etc.)   |
 
+
+### apt (Ubuntu)
+
+`.config/apt/scripts/` mirrors the brew scripts one-to-one: `apt.sh` is the wrapper and the `apt_<NN>_<category>.sh` scripts use the same numbering and buckets as their `brew_<NN>_<category>.sh` counterparts. When adding a package, add it to both sides (or note in a comment why it is platform-specific). GUI apps without an apt package come from snap or a vendor `.deb` — see `apt_60_desktop.sh`.
 
 ### stow
 
