@@ -45,12 +45,18 @@ gets reported. Two details matter: the path must be written in the abbreviated `
 match), and `warning-inhibit-types` is the right variable — `warning-suppress-types` only
 stops the buffer from popping up, it does not silence the warning.
 
+The whole block is guarded with `boundp` because `warning-inhibit-types` only exists in
+Emacs 31+. On Emacs 30 (what Ubuntu ships) the unguarded `add-to-list` signaled a
+void-variable error that aborted `early-init.el` before the `load-path` setup below,
+making `init.el` fail later with the misleading "no such file" on the first module.
+
 ```emacs-lisp
 (require 'warnings)
-(dolist (jw--uncooked '("~/.emacs.d/var/elgrep-data.el"
-                        "~/.emacs.d/straight/build/org-noter-pdftools/org-noter-pdftools.el"))
-  (add-to-list 'warning-inhibit-types
-               (list 'files 'missing-lexbind-cookie jw--uncooked)))
+(when (boundp 'warning-inhibit-types) ; Emacs 31+
+  (dolist (jw--uncooked '("~/.emacs.d/var/elgrep-data.el"
+                          "~/.emacs.d/straight/build/org-noter-pdftools/org-noter-pdftools.el"))
+    (add-to-list 'warning-inhibit-types
+                 (list 'files 'missing-lexbind-cookie jw--uncooked))))
 ```
 
 ## The `early-init.el` for frame settings

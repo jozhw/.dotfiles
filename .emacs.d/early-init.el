@@ -17,10 +17,11 @@ constitutes a matching tiling window manager."
 (setq package-enable-at-startup nil)
 
 (require 'warnings)
-(dolist (jw--uncooked '("~/.emacs.d/var/elgrep-data.el"
-                        "~/.emacs.d/straight/build/org-noter-pdftools/org-noter-pdftools.el"))
-  (add-to-list 'warning-inhibit-types
-               (list 'files 'missing-lexbind-cookie jw--uncooked)))
+(when (boundp 'warning-inhibit-types) ; Emacs 31+
+  (dolist (jw--uncooked '("~/.emacs.d/var/elgrep-data.el"
+                          "~/.emacs.d/straight/build/org-noter-pdftools/org-noter-pdftools.el"))
+    (add-to-list 'warning-inhibit-types
+                 (list 'files 'missing-lexbind-cookie jw--uncooked))))
 
 ;; Set frame parameters early (without font-related settings;; )
 (setq initial-frame-alist
